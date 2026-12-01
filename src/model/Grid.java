@@ -27,7 +27,7 @@ public class Grid {
     }
 
     public boolean isInside(Cell cell) {
-        return cell != null && cell.getRow() >= 0 && cell.getRow() < rows && cell.getCol() >= 0 && cell.getCol() <= cols;
+        return cell != null && cell.getRow() >= 0 && cell.getRow() < rows && cell.getCol() >= 0 && cell.getCol() < cols;
     }
 
     public boolean isWalkable(Cell cell) {
