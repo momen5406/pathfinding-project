@@ -7,8 +7,10 @@ public class Grid {
     private final int rows;
     private final int cols;
     private final boolean[][] blocked;
-
+    private final int[][] weights;
+    
     public Grid(int rows, int cols) {
+        
         if (rows <= 0 || cols <= 0) {
             throw new IllegalArgumentException("Grid dimensions must be positive.");
         }
@@ -16,6 +18,12 @@ public class Grid {
         this.rows = rows;
         this.cols = cols;
         this.blocked = new boolean[rows][cols];
+        this.weights = new int[rows][cols];
+        for (int row = 0; row < rows; row++) {
+           for (int col = 0; col < cols; col++) {
+               weights[row][col] = 1;
+           }
+        }
     }
 
     public int getRows() {
@@ -40,6 +48,26 @@ public class Grid {
         }
 
         blocked[cell.getRow()][cell.getCol()] = isBlocked;
+    }
+
+    public void setWeight(Cell cell, int weight) {
+    if (!isInside(cell)) {
+        throw new IllegalArgumentException("Cell is outside the grid.");
+    }
+
+    if (weight <= 0) {
+        throw new IllegalArgumentException("Weight must be positive.");
+    }
+
+    weights[cell.getRow()][cell.getCol()] = weight;
+}
+
+    public int getWeight(Cell cell) {
+        if (!isInside(cell)) {
+            throw new IllegalArgumentException("Cell is outside the grid.");
+        }
+
+        return weights[cell.getRow()][cell.getCol()];
     }
 
     public List<Cell> getNeighbors(Cell cell) {
