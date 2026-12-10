@@ -32,13 +32,13 @@ public class Path {
     }
 
     public Cell getStart() {
-        return cells.isEmpty() ? null : cells.getFirst();
+        return cells.isEmpty() ? null : cells.get(0);
     }
 
     public Cell getGoal() {
         return cells.isEmpty()
-                ? null
-                : cells.getLast();
+        ? null
+        : cells.get(cells.size() - 1);
     }
 
     @Override
