@@ -1,4 +1,3 @@
-
 package parallel;
 
 import algorithm.PathFinder;
