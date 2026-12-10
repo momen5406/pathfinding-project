@@ -1,13 +1,17 @@
 package gui;
 
 import algorithm.*;
-import model.*;
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
+import expirement.PathfindingExperiment;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import model.*;
+import parallel.ParallelPathfindingEngine;
 
 public class PathfinderApp extends JFrame {
     private static final Color BG = new Color(18, 22, 30), BAR = new Color(24, 29, 39);
@@ -47,10 +51,8 @@ public class PathfinderApp extends JFrame {
         // placeholders for unfinished parallel and experiment classes
         JPanel threadPills = pills(new String[]{"2", "4", "8"}, 1, s -> threads = s);
         JPanel reqPills = pills(new String[]{"10", "50", "100"}, 1, s -> reqs = s);
-        JButton parBtn = btn("Parallel (todo)", WALL, e -> status.setText(
-                "placeholder: ParallelPathfindingEngine not done yet (" + reqs + " requests, " + threads + " threads)"));
-        JButton expBtn = btn("Experiment (todo)", WALL, e -> status.setText(
-                "placeholder: PathfindingExperiment not done yet (seq vs parallel table)"));
+        JButton parBtn = btn("Run Parallel", WALL, e -> runParallel());
+        JButton expBtn = btn("Run Experiment", WALL, e -> runExperiment());
 
         MouseAdapter mouse = new MouseAdapter() {
             public void mousePressed(MouseEvent e) { applyTool(e, true); }
@@ -137,11 +139,16 @@ public class PathfinderApp extends JFrame {
     }
 
     private void runSingle() {
-        if ("A*".equals(algo)) {
-            status.setText("placeholder: A* algorithm is not implemented yet");
-            return;
+        PathFinder finder;
+
+        if ("BFS".equals(algo)) {
+            finder = new BFSPathFinder();
+        } else if ("Dijkstra".equals(algo)) {
+            finder = new DijkstraPathFinder();
+        } else {
+            finder = new AStarPathFinder();
         }
-        PathFinder finder = "BFS".equals(algo) ? new BFSPathFinder() : new DijkstraPathFinder();
+
         long t0 = System.nanoTime();
         Path path = finder.findPath(new PathRequest(grid, start, goal));
         double ms = (System.nanoTime() - t0) / 1_000_000.0;
@@ -246,4 +253,90 @@ public class PathfinderApp extends JFrame {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(PathfinderApp::new);
     }
+
+    private void runParallel() {
+    PathFinder finder;
+
+    if ("BFS".equals(algo)) {
+        finder = new BFSPathFinder();
+    } else if ("Dijkstra".equals(algo)) {
+        finder = new DijkstraPathFinder();
+    } else {
+        finder = new AStarPathFinder();
+    }
+    
+    int numberOfThreads = Integer.parseInt(threads);
+    int numberOfRequests = Integer.parseInt(reqs);
+
+    List<PathRequest> requests = new ArrayList<>();
+    Random random = new Random();
+
+    for (int i = 0; i < numberOfRequests; i++) {
+        Cell requestStart = new Cell(
+                random.nextInt(rows),
+                random.nextInt(cols)
+        );
+
+        Cell requestGoal = new Cell(
+                random.nextInt(rows),
+                random.nextInt(cols)
+        );
+
+        requests.add(new PathRequest(grid, requestStart, requestGoal));
+    }
+
+    long startTime = System.nanoTime();
+
+    try {
+        ParallelPathfindingEngine engine =
+                new ParallelPathfindingEngine(finder);
+
+        List<Path> results =
+                engine.findPaths(requests, numberOfThreads);
+
+        double timeMs =
+                (System.nanoTime() - startTime) / 1_000_000.0;
+
+        long foundPaths = results.stream()
+                .filter(Path::isFound)
+                .count();
+
+        status.setText(String.format(
+                "Parallel %s | %d/%d paths found | Threads: %d | Time: %.3f ms",
+                algo, foundPaths, numberOfRequests,
+                numberOfThreads, timeMs
+        ));
+
+        if (!results.isEmpty()) {
+            pathCells = new HashSet<>(results.get(0).getCells());
+            board.repaint();
+        }
+
+    } catch (InterruptedException | ExecutionException e) {
+        Thread.currentThread().interrupt();
+        status.setText("Parallel execution interrupted or failed");
+        e.printStackTrace();
+    }
+}
+
+private void runExperiment() {
+    status.setText("Performance experiment is running...");
+
+    new SwingWorker<Void, Void>() {
+
+        @Override
+        protected Void doInBackground() throws Exception {
+            PathfindingExperiment.main(new String[0]);
+            return null;
+        }
+
+        @Override
+        protected void done() {
+            status.setText(
+                    "Experiment completed. Check the Terminal for results."
+            );
+        }
+
+    }.execute();
+}
 }
