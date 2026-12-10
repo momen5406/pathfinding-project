@@ -1,6 +1,5 @@
 import model.Cell;
 import model.Grid;
-import model.Path;
 import model.PathRequest;
 
 public class Main {
