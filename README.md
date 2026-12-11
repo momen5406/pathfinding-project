@@ -1,21 +1,26 @@
+
 # Parallel Pathfinding on Grid
 
-A Java-based parallel computing project that implements shortest-path search on a 2D grid containing obstacles. The project explores how multiple independent pathfinding requests can be processed concurrently using Java concurrency tools and compares sequential and parallel execution performance.
+A Java-based parallel computing project that implements shortest-path search on a 2D grid containing obstacles and weighted cells. The project processes multiple independent pathfinding requests concurrently and compares sequential and parallel execution performance.
 
 ## 📌 Project Overview
 
-The objective is to implement a shortest-path search algorithm on a 2D grid and extend it to support multiple pathfinding requests.
+Developed for the Parallel Processing course — Fall 2026.
 
 The project uses:
 
-- **BFS (Breadth-First Search)** for shortest-path finding on unweighted grids.
-- **Java ExecutorService** for parallel task execution.
+- **BFS** for shortest-path search on unweighted grids.
+- **Dijkstra** for shortest-path search on weighted grids.
+- **A*** for heuristic-based shortest-path search.
+- **ExecutorService** for parallel task execution.
 - **Callable and Future** for submitting tasks and retrieving results.
-- **Object-Oriented Programming** to organize the grid, cells, paths, and pathfinding operations.
+- **Java Swing** for interactive grid visualization.
+- **Object-Oriented Programming** to organize system components.
 
 ## 🛠️ Technologies
 
 - Java
+- Java Swing
 - Java Concurrency API
 - ExecutorService
 - Callable & Future
@@ -29,10 +34,15 @@ PP-Project-PathFinding/
 ├── src/
 │   ├── algorithm/
 │   │   ├── PathFinder.java
-│   │   └── BFSPathFinder.java
+│   │   ├── BFSPathFinder.java
+│   │   ├── DijkstraPathFinder.java
+│   │   └── AStarPathFinder.java
 │   │
-│   ├── experiment/
+│   ├── expirement/
 │   │   └── PathfindingExperiment.java
+│   │
+│   ├── gui/
+│   │   └── PathfinderApp.java
 │   │
 │   ├── model/
 │   │   ├── Cell.java
@@ -45,64 +55,84 @@ PP-Project-PathFinding/
 │   │
 │   └── Main.java
 │
+├── docs/
+│   └── Project_Report.pdf
 ├── .gitignore
 └── README.md
 ```
 
 ## 🧩 Core Components
 
-### 1. Grid & Data Model
-
-Responsible for representing the environment and its data.
-
-| Class | Responsibility |
+| Component | Responsibility |
 |---|---|
-| `Cell` | Represents a grid position using row and column coordinates. |
-| `Grid` | Represents the 2D grid and manages walkable and blocked cells. |
-| `Path` | Represents a sequence of cells from the starting point to the destination. |
-| `PathRequest` | Encapsulates a grid, start cell, and goal cell. |
+| Model | Represents the grid, cells, paths and requests. |
+| Algorithm | Implements BFS, Dijkstra and A*. |
+| Parallel Engine | Processes independent requests using a fixed thread pool. |
+| Experiment | Measures and compares sequential and parallel performance. |
+| GUI | Provides interactive grid and path visualization. |
 
-### 2. Pathfinding Algorithm
+## ⚙️ How to Run
 
-| Class | Responsibility |
-|---|---|
-| `PathFinder` | Defines the pathfinding interface. |
-| `BFSPathFinder` | Implements sequential shortest-path search using BFS. |
+### Requirements
 
-BFS explores neighboring cells level by level and guarantees a shortest path in an unweighted grid.
+- Java JDK 21 (recommended).
+- IntelliJ IDEA or another Java-compatible IDE.
 
-### 3. Parallel Processing
+No external libraries are required.
 
-`ParallelPathfindingEngine` handles multiple independent pathfinding requests using Java's `ExecutorService`.
+### Using IntelliJ IDEA
 
-Each request is submitted as a separate task using `Callable<Path>`, and results are collected using `Future<Path>`.
+1. Open the project in IntelliJ IDEA.
+2. Configure the project JDK.
+3. Mark `src` as Sources Root if necessary.
+4. Run `gui/PathfinderApp.java` to launch the GUI.
+5. Run `expirement/PathfindingExperiment.java` to execute the performance benchmark.
 
-### 4. Performance Experiments
+### Using Windows PowerShell
 
-`PathfindingExperiment` is responsible for:
+Compile the project from its root directory:
 
-- Generating multiple pathfinding requests.
-- Executing requests sequentially.
-- Executing requests in parallel.
-- Measuring execution time.
-- Comparing performance under different workloads and thread counts.
+```powershell
+New-Item -ItemType Directory -Force out
+$files = Get-ChildItem -Path src -Recurse -Filter *.java
+javac -d out $files.FullName
+```
 
-## ⚙️ Execution & Performance Comparison
+Run the graphical application:
 
-The project will compare sequential and parallel processing using different numbers of requests and threads.
+```bash
+java -cp out gui.PathfinderApp
+```
 
-### Planned Experiments
+Run the performance experiment:
 
-**Request counts:**
-- 10 requests
-- 50 requests
-- 100 requests
+```bash
+java -cp out expirement.PathfindingExperiment
+```
 
-**Thread counts:**
-- 2 threads
-- 4 threads
-- 8 threads
+## 📊 Performance Experiments
 
-Execution time will be measured using Java's `System.nanoTime()`.
+The experiment compares sequential and parallel BFS execution using:
 
-Results will be organized in tables to evaluate the performance differences between sequential and parallel execution.
+- Grid size: 40 × 40.
+- Request counts: 10, 50 and 100.
+- Thread counts: 2, 4 and 8.
+- Execution time measured using `System.nanoTime()`.
+
+### Results
+
+- Maximum speedup: **2.69×**.
+- Maximum execution time reduction: **62.76%**.
+- Highest parallel efficiency: **83.26%**.
+- All nine benchmark configurations completed successfully.
+
+## ⭐ Bonus Features
+
+- Interactive Java Swing GUI.
+- Weighted grid cells.
+- Dijkstra's algorithm.
+- A* with Manhattan distance heuristic.
+
+## 📄 Documentation
+
+The project report includes algorithm descriptions, object-oriented architecture, parallel implementation, experimental results and application screenshots.
