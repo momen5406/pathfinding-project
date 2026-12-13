@@ -1,4 +1,4 @@
-
+// to run code excute ./gui/pathfinderApp
 # Parallel Pathfinding on Grid
 
 A Java-based parallel computing project that implements shortest-path search on a 2D grid containing obstacles and weighted cells. The project processes multiple independent pathfinding requests concurrently and compares sequential and parallel execution performance.
